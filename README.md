@@ -47,7 +47,8 @@ jobs:
 
 ## Licensing
 
-Free and unlimited on all public/open-source repositories (Apache-2.0). Private-repository CI requires a Team or Enterprise license: <https://https://oceansniagara.com>
+Free and unlimited on all public/open-source repositories (Apache-2.0). Private-repository CI requires a Team or Enterprise license: <https://oceansniagara.com>
 
 See also: [Gardawg CLI & MCP Server](https://github.com/Oceans-Niagara/gardawg) | [Gardawg Audit Action](https://github.com/Oceans-Niagara/gardawg-action) | [Interactive Link Sandbox](https://oceans-niagara.github.io/gardawg/sandbox.html)
+
 
