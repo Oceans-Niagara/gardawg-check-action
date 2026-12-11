@@ -43,10 +43,11 @@ jobs:
 | `ast-only` | `"false"` | Run only built-in AST rules without external compiler/linter gates |
 | `pedantic` | `"false"` | Enable pedantic rule checks |
 | `upload-sarif` | `"true"` | Upload SARIF to GitHub Code Scanning (requires `security-events: write`) |
-| `version` | `v0.6.4` | Pinned Gardawg release (`v0.5.1` through `v0.6.4`); verifies SHA-256 before executing |
+| `version` | `v0.6.4` | Release to run (`v0.5.1`, `v0.5.2`, `v0.6.0`, `v0.6.1`, `v0.6.2`, `v0.6.3`, `v0.6.4` pinned); verifies SHA-256 before executing |
 
 ## Licensing
 
 Free and unlimited on all public/open-source repositories (Apache-2.0). Private-repository CI requires a Team or Enterprise license: <https://https://oceansniagara.com>
 
 See also: [Gardawg CLI & MCP Server](https://github.com/Oceans-Niagara/gardawg) | [Gardawg Audit Action](https://github.com/Oceans-Niagara/gardawg-action) | [Interactive Link Sandbox](https://oceans-niagara.github.io/gardawg/sandbox.html)
+
