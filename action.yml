@@ -1,0 +1,169 @@
+﻿name: 'Gardawg Code & Link Check'
+description: 'Offline static safety and physical-layer RF/serial link checks for C/C++, Rust, Python, and JS/TS with SARIF upload.'
+author: 'Oceans Niagara, LLC'
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  path:
+    description: 'Subpath or file to scan (defaults to repo root)'
+    required: false
+    default: ''
+  profile:
+    description: 'Link profile: lora-sf12, ble-1m, wifi-24g-congested, leo-sat, uart-9600'
+    required: false
+    default: ''
+  hz:
+    description: 'Transmit rate in Hz'
+    required: false
+    default: '10.0'
+  ast-only:
+    description: 'Skip external compiler/linter gates'
+    required: false
+    default: 'false'
+  pedantic:
+    description: 'Enable pedantic rule checks'
+    required: false
+    default: 'false'
+  upload-sarif:
+    description: 'Upload results to GitHub code scanning'
+    required: false
+    default: 'true'
+  version:
+    description: 'Pinned Gardawg release tag'
+    required: false
+    default: 'v0.6.4'
+
+runs:
+  using: composite
+  steps:
+    - name: Download and verify gardawg
+      id: dl
+      shell: bash
+      env:
+        GARDAWG_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) asset=gardawg-linux-x86_64 ;;
+          macOS-ARM64) asset=gardawg-macos-arm64 ;;
+          macOS-X64) asset=gardawg-macos-x86_64 ;;
+          Windows-X64) asset=gardawg-windows-x86_64.exe ;;
+          *)
+            echo "::error::Unsupported runner: $RUNNER_OS $RUNNER_ARCH"
+            exit 1 ;;
+        esac
+        case "${GARDAWG_VERSION}:${asset}" in
+          v0.6.4:gardawg-linux-x86_64)
+            sha=4324f3dab45dbc0f458bc0f8ab93087a6f942d22b3958fcfe0158468d164f9fb ;;
+          v0.6.4:gardawg-macos-arm64)
+            sha=3fdaf23a40ee86b04a2685a75cf3b7830e135b9816ecb235d367b93ed8432725 ;;
+          v0.6.4:gardawg-macos-x86_64)
+            sha=26dd35f18c1391d40ed41b2d3c75e4e6e66879ff0d2fcec19db89e68eef6d020 ;;
+          v0.6.4:gardawg-windows-x86_64.exe)
+            sha=03be445ad4943c4e4316e04e9f7c29d327087dfaa8b6ffff6e779426ee1c34f6 ;;          v0.6.3:gardawg-linux-x86_64)
+            sha=1f6741becd305bd2d4dc0ec8d9603f2eb2eb6079bbb67e4ed6f70f30af260956 ;;
+          v0.6.3:gardawg-macos-arm64)
+            sha=1231e79f8722c972e1c9c9510b64fd42f6d71a687a8506340aae3b608aec447d ;;
+          v0.6.3:gardawg-macos-x86_64)
+            sha=9d7fa06fed81b66e3913e1c934d441de617f48e73f06c7d14950142ebf322036 ;;
+          v0.6.3:gardawg-windows-x86_64.exe)
+            sha=bb0e2c64474dfa55132d73d94de59046ac1e03991c1d0d2cacae62c495525c5d ;;          v0.6.2:gardawg-linux-x86_64)
+            sha=5530f9bad9c2a27257519c4fe746b4c168e4eedaf02ae1a6c36a2775a74b2584 ;;
+          v0.6.2:gardawg-macos-arm64)
+            sha=88fbd1aeb4d51ad78bfd43bfafa0bb20ae537f3bd5b6254753a96a7e210dc5d6 ;;
+          v0.6.2:gardawg-macos-x86_64)
+            sha=a8ba380ffa382009b537cace42857b0aced6c7135dca53dbe1af8f1d5ca4e277 ;;
+          v0.6.2:gardawg-windows-x86_64.exe)
+            sha=e165a5f407507c407649acc08e27cf2ab11fb3c4b35d64f1a5b4b05b728c37df ;;
+          v0.6.1:gardawg-linux-x86_64)
+            sha=c19b778f6dc5a6f5602d928f62f4bbfda553bdf2c289d8ce3a0c95f3c4e456be ;;
+          v0.6.1:gardawg-macos-arm64)
+            sha=3cf11f75bdf88f8a0c53b1ed07f9f197b26cdaee5dc01e05e4514dd0acdf2a14 ;;
+          v0.6.1:gardawg-macos-x86_64)
+            sha=2645c5b6f5eb0fb78a4d827bdf0500150dd34b03152dad9442c92484b193f009 ;;
+          v0.6.1:gardawg-windows-x86_64.exe)
+            sha=9bdb6006ccfc53c585f3fe4d8fcc1ba6c23463d1064ee04d41aa389cd520dbcc ;;
+          v0.6.0:gardawg-linux-x86_64)
+            sha=9b646933366d2c350822ffe57ea837b3cc2855ea8b6e78936afa030234ec883b ;;
+          v0.6.0:gardawg-macos-arm64)
+            sha=8486c1be05330db813d74072a594e9b4607299544bc69e2258e1b47bdaa94504 ;;
+          v0.6.0:gardawg-macos-x86_64)
+            sha=7f5b87546a2582d6050b3f2ad172a3514bb3306f0fcb5ac11ed0eb0f2f021c80 ;;
+          v0.6.0:gardawg-windows-x86_64.exe)
+            sha=2c09b8c0a5684a55e5184bfb68d1256bff6eafb82fe9ba53968d86ad4a6256b5 ;;
+          v0.5.2:gardawg-linux-x86_64)
+            sha=470b04d48ff41a23c582a4f08eba9f69452db8dfb07b89d1f15823956573182c ;;
+          v0.5.2:gardawg-macos-arm64)
+            sha=67bca457070586af79935b4bf864c9b2a68a2b199a1ee2d32ebacd9b8e3d7acb ;;
+          v0.5.2:gardawg-macos-x86_64)
+            sha=32895f48548107cb8c4eae79dc9cc5f87f6bc985ddba4de00d15873c6f5806f5 ;;
+          v0.5.2:gardawg-windows-x86_64.exe)
+            sha=c579730f9fe6d8241042b996397c3e684db47aae509cf98412c81c584ec93e83 ;;
+          v0.5.1:gardawg-linux-x86_64)
+            sha=8dd06c4ff7b42d452c8de9d9de4e1e850296be23841c97715f152e4a33f5d623 ;;
+          v0.5.1:gardawg-macos-arm64)
+            sha=ec374dac0b07cf6afe3bbe439dcc5dabba1fa00fc5600fa5f9a8e37d1b430bd6 ;;
+          v0.5.1:gardawg-macos-x86_64)
+            sha=177e92a1005e05eb49482ffc1494da8923d6d74439b9764e8d07db682c0abfde ;;
+          v0.5.1:gardawg-windows-x86_64.exe)
+            sha=a6ef93e80426796600e07e641b925354b4cfb71e10f80e58ec16dd39a6e2e2c6 ;;
+          *)
+            echo "::error::Unsupported version $GARDAWG_VERSION (this action pins checksums for v0.5.1, v0.5.2, v0.6.0, v0.6.1, v0.6.2, v0.6.3 and v0.6.4)"
+            exit 1 ;;
+        esac
+        bin="$RUNNER_TEMP/$asset"
+        curl -fsSL "https://github.com/Oceans-Niagara/gardawg/releases/download/${GARDAWG_VERSION}/${asset}" -o "$bin"
+        if command -v sha256sum >/dev/null 2>&1; then
+          got=$(sha256sum < "$bin" | cut -d' ' -f1)
+        else
+          got=$(shasum -a 256 < "$bin" | cut -d' ' -f1)
+        fi
+        if [ "$got" != "$sha" ]; then
+          echo "::error::Checksum mismatch for $asset (expected $sha, got $got)"
+          exit 1
+        fi
+        chmod +x "$bin"
+        echo "bin=$bin" >> "$GITHUB_OUTPUT"
+
+    - name: Run check
+      id: check
+      shell: bash
+      env:
+        BIN: ${{ steps.dl.outputs.bin }}
+        TARGET: ${{ inputs.path }}
+        PROFILE: ${{ inputs.profile }}
+        HZ: ${{ inputs.hz }}
+        AST_ONLY: ${{ inputs.ast-only }}
+        PEDANTIC: ${{ inputs.pedantic }}
+      run: |
+        set +e
+        args=(check)
+        if [ -n "$TARGET" ]; then args+=(--workspace "$TARGET"); fi
+        if [ -n "$PROFILE" ]; then args+=(--profile "$PROFILE" --hz "$HZ"); fi
+        if [ "$AST_ONLY" = "true" ]; then args+=(--ast-only); fi
+        if [ "$PEDANTIC" = "true" ]; then args+=(--pedantic); fi
+        "$BIN" "${args[@]}" --format sarif --output gardawg-check.sarif
+        "$BIN" "${args[@]}" --format text
+        rc=$?
+        echo "rc=$rc" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Upload SARIF
+      if: inputs.upload-sarif == 'true' && hashFiles('gardawg-check.sarif') != ''
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: gardawg-check.sarif
+        category: gardawg-check
+
+    - name: Fail on check findings
+      if: steps.check.outputs.rc != '0'
+      shell: bash
+      env:
+        RC: ${{ steps.check.outputs.rc }}
+      run: |
+        echo "::error::Gardawg check failed (exit code $RC)"
+        exit "$RC"
+
+
